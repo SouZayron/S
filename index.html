@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Strombornn — 4D Futurista com Camada PNG</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap" rel="stylesheet">
+  <style>
+    html,body{
+      height:100%;
+      margin:0;
+      background:#000;
+      font-family: 'Orbitron', system-ui, sans-serif;
+      overflow:hidden;
+    }
+
+    /* Fundo fixo */
+    .bg{
+      position:fixed;
+      inset:0;
+      background-image: url('https://xatimg.com/image/fqGDaAV5mTFD.png');
+      background-size:cover;
+      background-position:center;
+      z-index:1;
+      transition: transform 0.3s ease-out;
+    }
+
+    /* Efeito glow desfocado no fundo */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255, 140, 0, 0.5) 0%, transparent 70%);
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.5;
+      animation: bgPulse 8s infinite ease-in-out;
+    }
+
+    @keyframes bgPulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.6; }
+    }
+
+    /* Camada PNG atrás do texto */
+    .mid{
+      position:fixed;
+      top:50%;
+      left:50%;
+      width:80vw; /* Aumentado em 30% */
+      height:80vh; /* Aumentado em 30% */
+      transform: translate(calc(-50% - 10%), -50%); /* 10% para esquerda */
+      background-image: url('https://xatimg.com/image/q72qrsdknxJx.png');
+      background-repeat:no-repeat;
+      background-position:center;
+      background-size:contain;
+      z-index:2;
+      pointer-events:none;
+      transition: transform 0.3s ease-out;
+    }
+
+    /* Camada PNG na frente do texto */
+    .front{
+      position:fixed;
+      top:50%;
+      left:50%;
+      width:80vw; /* Aumentado em 30% */
+      height:80vh; /* Aumentado em 30% */
+      transform: translate(calc(-50% - 10%), -50%); /* 10% para esquerda */
+      background-image: url('https://xatimg.com/image/q72qrsdknxJx.png');
+      background-repeat:no-repeat;
+      background-position:center;
+      background-size:contain;
+      z-index:5;
+      pointer-events:none;
+      transition: transform 0.3s ease-out;
+    }
+
+    .overlay{
+      position:fixed;
+      inset:0;
+      background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55));
+      z-index:3;
+      pointer-events:none;
+    }
+
+    .wrap{
+      position:relative;
+      z-index:4;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction: column;
+    }
+
+    .strombornn{
+      position: relative;
+      font-weight:900;
+      font-size:6.75vw;
+      line-height:0.9;
+      text-transform:uppercase;
+      background-image: url('https://xatimg.com/image/q72qrsdknxJx.png');
+      background-size: cover;
+      background-position: center;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 2px #ff8c00;
+      transform: translateX(5%);
+
+      /* Glow laranja futurista */
+      text-shadow:
+        0 0 12px rgba(255,140,0,0.8),
+        0 0 32px rgba(255,140,0,0.6),
+        0 0 64px rgba(255,140,0,0.4);
+
+      transition: transform 0.2s ease-out, background-position 0.2s ease-out;
+      user-select:none;
+      margin-bottom: 20px;
+    }
+
+    /* Número 1490608292 abaixo do Strombornn */
+    .strombornn-id {
+      position: absolute;
+      bottom: -30px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 1.5vw;
+      color: #ffffff;
+      font-weight: bold;
+      font-family: Arial, sans-serif;
+      text-shadow:
+        0 0 10px rgba(0, 0, 0, 0.9),
+        0 0 20px rgba(0, 0, 0, 0.8),
+        0 0 30px rgba(0, 0, 0, 0.7),
+        0 0 40px rgba(0, 0, 0, 0.6);
+      opacity: 0.9;
+      transition: all 0.3s ease;
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 6;
+      letter-spacing: 1px;
+    }
+
+    /* Efeito de fogos ao passar o mouse */
+    .strombornn-id:hover {
+      color: #ffffff;
+      text-shadow:
+        0 0 15px rgba(0, 0, 0, 0.9),
+        0 0 30px rgba(0, 0, 0, 0.8),
+        0 0 45px rgba(0, 0, 0, 0.7);
+      transform: scale(1.05);
+    }
+
+    /* Fogos de artifício (rojoes) para tela inteira */
+    .firework {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      background: #ff8c00;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 25;
+      animation: fireworkExplode 1.2s ease-out forwards;
+    }
+
+    .firework.black {
+      background: #000000;
+      box-shadow: 0 0 12px #000000;
+    }
+
+    @keyframes fireworkExplode {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--fw-x), var(--fw-y)) scale(0.1);
+        opacity: 0;
+      }
+    }
+
+    /* Efeito de fio de glow percorrendo o texto */
+    .strombornn::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      right: -4px;
+      bottom: -4px;
+      border: 2px solid #ff8c00;
+      border-radius: 10px;
+      opacity: 0;
+      box-shadow: 
+        0 0 15px #ff8c00,
+        0 0 30px #ff8c00,
+        0 0 45px #ff8c00;
+      animation: glowTrail 3s ease-in-out infinite;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    @keyframes glowTrail {
+      0% {
+        opacity: 0;
+        clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+      }
+      50% {
+        opacity: 1;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      }
+      100% {
+        opacity: 0;
+        clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+      }
+    }
+
+    /* 4D extrusão fake */
+    .strombornn::before{
+      content: attr(data-text);
+      position:absolute;
+      top:4px;
+      left:4px;
+      z-index:-1;
+      color:rgba(0,0,0,0.85);
+      filter: blur(1px);
+    }
+
+    @media (max-width:1000px){
+      .strombornn{ 
+        font-size: 9vw;
+        -webkit-text-stroke:1.5px;
+        transform: translateX(5%);
+      }
+      .strombornn::after {
+        top: -3px;
+        left: -3px;
+        right: -3px;
+        bottom: -3px;
+        border-width: 1.5px;
+      }
+      .strombornn-id {
+        font-size: 2vw;
+        bottom: -25px;
+      }
+      .mid, .front {
+        width: 90vw; /* Ajuste para mobile */
+        height: 90vh; /* Ajuste para mobile */
+      }
+    }
+
+    /* Rodapé */
+    footer{
+      position:fixed;
+      bottom:20px;
+      left:50%;
+      transform:translateX(-50%);
+      text-align:center;
+      z-index:10;
+      color:#fff;
+      font-size:14px;
+      font-family: Arial, sans-serif;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    footer img{
+      display:block;
+      margin:0 auto 8px;
+      max-width:140px;
+      cursor:pointer;
+      transition: transform 0.3s ease;
+    }
+    footer img:hover{
+      transform: scale(1.1);
+    }
+
+    /* Botão de pausar animações */
+    .pause-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(255, 140, 0, 0.3);
+      color: white;
+      border: 1px solid #ff8c00;
+      border-radius: 20px;
+      padding: 8px 15px;
+      font-size: 12px;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(5px);
+    }
+
+    .pause-btn:hover {
+      background: rgba(255, 140, 0, 0.5);
+      transform: scale(1.05);
+    }
+
+    /* Estrelas (substituindo as bolinhas) */
+    .star{
+      position:fixed;
+      width:16px;
+      height:16px;
+      background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="orange" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>') no-repeat center/contain;
+      pointer-events:none;
+      z-index:20;
+      animation: starExplode 1.2s ease-out forwards;
+    }
+
+    /* Partículas de fogo para o efeito do logo */
+    .fire-particle {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      background: radial-gradient(circle, #ff8c00 20%, #ff5500 70%, transparent 90%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 20;
+      animation: fireParticle 1.5s ease-out forwards;
+    }
+
+    /* Flocos de neve laranja - MAIS EVIDENTES */
+    .snowflake {
+      position: fixed;
+      color: #ff8c00;
+      font-size: 22px; /* Aumentado para ficar mais visível */
+      pointer-events: none;
+      z-index: 20;
+      animation: snowFall linear infinite;
+      opacity: 0.8; /* Aumentada a opacidade */
+      text-shadow: 
+        0 0 8px rgba(255, 140, 0, 0.9),
+        0 0 16px rgba(255, 140, 0, 0.6); /* Glow mais forte */
+      font-weight: bold;
+    }
+
+    @keyframes snowFall {
+      0% {
+        transform: translateY(-10px) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.8;
+      }
+      90% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes fireParticle {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--p-x), var(--p-y)) scale(0.1) rotate(20deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes starExplode{
+      0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      100%{
+        transform: translate(var(--x), var(--y)) scale(0.1) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Efeito de brilho pulsante adicional */
+    @keyframes pulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    .strombornn {
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* Classe para pausar animações */
+    .paused {
+      animation-play-state: paused !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="mid" aria-hidden="true"></div>
+  <div class="overlay" aria-hidden="true"></div>
+
+  <main class="page-box">
+    <div class="wrap">
+      <h1 class="strombornn" data-text="Strombornn">Strombornn
+        <span class="strombornn-id" id="strombornnNumber">1490608292</span>
+      </h1>
+    </div>
+  </main>
+
+  <!-- PNG duplicada na frente -->
+  <div class="front" aria-hidden="true"></div>
+
+  <!-- Música (src definida inicialmente - autoplay MUTED para contornar bloqueios) -->
+  <audio id="bgMusic" autoplay loop muted></audio>
+
+  <footer>
+    <img id="footerLogo" src="https://xatimg.com/image/VfwPYsIBevQH.png" alt="Logo">
+    Feito por Zayron - 2025
+  </footer>
+
+  <button class="pause-btn" id="pauseBtn">Pausar Animações</button>
+
+  <script>
+    const DRIVE_URL = 'https://docs.google.com/uc?export=download&id=19Q2-v9XilZsjkM6dXYFk_7mpToQ9feFF';
+
+    const text = document.querySelector('.strombornn');
+    const bg = document.querySelector('.bg');
+    const mid = document.querySelector('.mid');
+    const front = document.querySelector('.front');
+    const footerLogo = document.getElementById('footerLogo');
+    const strombornnNumber = document.getElementById('strombornnNumber');
+    const music = document.getElementById('bgMusic');
+    const pauseBtn = document.getElementById('pauseBtn');
+    
+    let animationsPaused = false;
+    let snowflakesInterval;
+
+    // define src inicial (autoplay mutado deve rodar em vários navegadores)
+    music.src = DRIVE_URL;
+
+    // Iniciar flocos de neve
+    function createSnowflakes() {
+      // Limpar intervalo anterior se existir
+      if (snowflakesInterval) clearInterval(snowflakesInterval);
+      
+      // Criar flocos de neve a cada 200ms (mais frequentes)
+      snowflakesInterval = setInterval(() => {
+        if (animationsPaused) return;
+        
+        const snowflake = document.createElement('div');
+        snowflake.className = 'snowflake';
+        snowflake.innerHTML = '❄';
+        document.body.appendChild(snowflake);
+        
+        // Posição horizontal aleatória
+        const startX = Math.random() * window.innerWidth;
+        snowflake.style.left = startX + 'px';
+        
+        // Duração aleatória entre 8 e 15 segundos (mais rápidos)
+        const duration = 8 + Math.random() * 7;
+        snowflake.style.animationDuration = duration + 's';
+        
+        // Tamanho aleatório (maiores)
+        const size = 16 + Math.random() * 20;
+        snowflake.style.fontSize = size + 'px';
+        
+        // Opacidade aleatória para variar
+        const opacity = 0.6 + Math.random() * 0.4;
+        snowflake.style.opacity = opacity;
+        
+        // Remover após a animação terminar
+        setTimeout(() => {
+          if (snowflake.parentNode) {
+            snowflake.parentNode.removeChild(snowflake);
+          }
+        }, duration * 1000);
+      }, 200); // Intervalo reduzido para mais flocos
+    }
+
+    // Iniciar flocos de neve
+    createSnowflakes();
+
+    // Pausar/retomar animações
+    pauseBtn.addEventListener('click', () => {
+      animationsPaused = !animationsPaused;
+      
+      const allElements = document.querySelectorAll('*');
+      allElements.forEach(el => {
+        if (animationsPaused) {
+          el.classList.add('paused');
+        } else {
+          el.classList.remove('paused');
+        }
+      });
+      
+      pauseBtn.textContent = animationsPaused ? 'Retomar Animações' : 'Pausar Animações';
+      
+      // Se estamos retomando as animações, reiniciar os flocos de neve
+      if (!animationsPaused) {
+        createSnowflakes();
+      } else {
+        clearInterval(snowflakesInterval);
+      }
+    });
+
+    // Efeito parallax
+    document.addEventListener('mousemove', (e) => {
+      if (animationsPaused) return;
+      
+      const { innerWidth, innerHeight } = window;
+      const x = (e.clientX / innerWidth - 0.5);
+      const y = (e.clientY / innerHeight - 0.5);
+
+      // Ajusta o movimento do texto considerando o deslocamento de 5%
+      text.style.transform = `translateX(calc(5% + ${x * -20}px)) translateY(${y * -20}px)`;
+      text.style.backgroundPosition = `${50 + x * 10}% ${50 + y * 10}%`;
+
+      // Aplica parallax às camadas, com 30% mais intensidade e 10% para esquerda
+      mid.style.transform = `translate(calc(-50% - 10% + ${x * -40}px), calc(-50% + ${y * -40}px))`;
+      front.style.transform = `translate(calc(-50% - 10% + ${x * -40}px), calc(-50% + ${y * -40}px))`;
+      bg.style.transform = `translate(${x * 10}px, ${y * 10}px)`;
+    });
+
+    // Explosão de fogo ao clicar no logo
+    footerLogo.addEventListener('click', (e) => {
+      if (animationsPaused) return;
+      
+      const rect = footerLogo.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      // Criar partículas de fogo
+      for(let i=0; i<30; i++){
+        const particle = document.createElement('div');
+        particle.className = 'fire-particle';
+        document.body.appendChild(particle);
+
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = 60 + Math.random() * 60;
+        const x = Math.cos(angle) * distance + 'px';
+        const y = Math.sin(angle) * distance + 'px';
+
+        // Tamanho aleatório para as partículas
+        const size = 6 + Math.random() * 10;
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+
+        particle.style.left = centerX + 'px';
+        particle.style.top = centerY + 'px';
+        particle.style.setProperty('--p-x', x);
+        particle.style.setProperty('--p-y', y);
+
+        // Duração aleatória da animação
+        particle.style.animationDuration = (0.8 + Math.random() * 0.8) + 's';
+
+        setTimeout(() => {
+          if (particle.parentNode) {
+            particle.parentNode.removeChild(particle);
+          }
+        }, 2000);
+      }
+
+      // Também criar algumas estrelas (mantendo o efeito original)
+      for(let i=0; i<15; i++){
+        const star = document.createElement('div');
+        star.className = 'star';
+        document.body.appendChild(star);
+
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = 80 + Math.random() * 80;
+        const x = Math.cos(angle) * distance + 'px';
+        const y = Math.sin(angle) * distance + 'px';
+
+        const size = 8 + Math.random() * 16;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+
+        star.style.transform = `rotate(${Math.random() * 360}deg)`;
+        star.style.left = centerX + 'px';
+        star.style.top = centerY + 'px';
+        star.style.setProperty('--x', x);
+        star.style.setProperty('--y', y);
+
+        star.style.animationDuration = (0.8 + Math.random() * 0.8) + 's';
+
+        setTimeout(() => {
+          if (star.parentNode) {
+            star.parentNode.removeChild(star);
+          }
+        }, 2000);
+      }
+    });
+
+    // Efeito de fogos na tela inteira ao passar o mouse no número
+    strombornnNumber.addEventListener('mouseenter', (e) => {
+      if (animationsPaused) return;
+      
+      // Criar fogos de artifício por toda a tela
+      for(let i=0; i<50; i++){
+        const firework = document.createElement('div');
+        firework.className = 'firework';
+        // Alternar entre fogos laranjas e pretos
+        if (i % 2 === 0) {
+          firework.classList.add('black');
+        }
+        document.body.appendChild(firework);
+
+        // Posição aleatória na tela inteira
+        const screenX = Math.random() * window.innerWidth;
+        const screenY = Math.random() * window.innerHeight;
+        
+        // Direção aleatória para a explosão
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = 50 + Math.random() * 100;
+        const x = Math.cos(angle) * distance + 'px';
+        const y = Math.sin(angle) * distance + 'px';
+
+        firework.style.left = screenX + 'px';
+        firework.style.top = screenY + 'px';
+        firework.style.setProperty('--fw-x', x);
+        firework.style.setProperty('--fw-y', y);
+
+        // Tamanho aleatório
+        const size = 4 + Math.random() * 8;
+        firework.style.width = size + 'px';
+        firework.style.height = size + 'px';
+
+        // Duração aleatória
+        firework.style.animationDuration = (0.8 + Math.random() * 0.8) + 's';
+
+        setTimeout(() => {
+          if (firework.parentNode) {
+            firework.parentNode.removeChild(firework);
+          }
+        }, 1500);
+      }
+    });
+
+    // Loga erros do elemento audio
+    music.addEventListener('error', () => {
+      console.error('Audio element error:', music.error);
+    });
+
+    // Função que tenta carregar via fetch (fallback) e reproduzir
+    async function fetchAndPlay(url) {
+      try {
+        const resp = await fetch(url);
+        if(!resp.ok) throw new Error('HTTP ' + resp.status);
+        const blob = await resp.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        music.src = objectUrl;
+        await music.play();
+        return true;
+      } catch (err) {
+        console.error('Erro ao fazer fetch do áudio:', err);
+        return false;
+      }
+    }
+
+    // Inicia a música automaticamente (sem controles visíveis)
+    window.addEventListener('load', async () => {
+      try {
+        // Tenta desmutar e tocar após um tempo
+        setTimeout(async () => {
+          if (music.muted) {
+            music.muted = false;
+            await music.play().catch(() => {
+              // Fallback se a reprodução direta falhar
+              fetchAndPlay(DRIVE_URL);
+            });
+          }
+        }, 1000);
+      } catch (err) {
+        console.error('Erro ao iniciar música:', err);
+      }
+    });
+
+    // Ajustar flocos de neve quando a janela for redimensionada
+    window.addEventListener('resize', () => {
+      // Não é necessário fazer nada além de deixar os flocos continuarem
+      // Eles serão posicionados corretamente com base no window.innerWidth
+    });
+  </script>
+</body>
+</html>
